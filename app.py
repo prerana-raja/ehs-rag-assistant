@@ -32,6 +32,22 @@ except (ValueError, FileNotFoundError) as e:
     st.error(str(e))
     st.stop()
 
+st.markdown("""
+This assistant answers workplace **Environment, Health & Safety (EHS)**
+questions using a small set of sample procedure documents.
+""")
+
+with st.expander("How it works"):
+    st.markdown("""
+1. **Search:** your question is matched against the documents using TF-IDF.
+2. **Answer:** Gemini writes a reply using only the matching passages.
+3. **Sources:** the passages used are listed so you can check the answer.
+
+If Gemini is unavailable, the app shows the best matching passages instead.
+
+Built with Python, scikit-learn, Streamlit and the Gemini API.
+""")
+
 with st.sidebar:
     st.header("Documents")
     for name in ["Hot work", "Incident reporting", "Lockout / tagout",
