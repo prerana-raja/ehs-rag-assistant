@@ -29,7 +29,7 @@ def test_eval_hit_rate_reasonable():
 
 
 def test_unrelated_question_says_not_found(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     r = Retriever(load_chunks(DOCS_DIR), backend="tfidf")
     hits = r.search("best pizza topping in naples", k=3, min_score=0.15)
     assert "could not find" in answer("best pizza topping in naples", hits)
@@ -50,9 +50,9 @@ def test_llm_failure_falls_back_to_passage(monkeypatch):
     import sys, types
     class Boom:
         def __init__(self, *a, **k): raise RuntimeError("no network")
-    fake = types.SimpleNamespace(Anthropic=Boom)
-    monkeypatch.setitem(sys.modules, "anthropic", fake)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    fake = types.SimpleNamespace(Client=Boom)
+    monkeypatch.setitem(sys.modules, "google", types.SimpleNamespace(genai=fake))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
     r = Retriever(load_chunks(DOCS_DIR), backend="tfidf")
     out = answer("hot work permit", r.search("hot work permit"))
     assert "LLM call failed" in out and "Source:" in out
