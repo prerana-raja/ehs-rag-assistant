@@ -1,4 +1,4 @@
-"""Answer generation. Uses Claude if ANTHROPIC_API_KEY is set, else an extractive fallback."""
+"""Answer generation. Uses Gemini if GEMINI_API_KEY is set, else an extractive fallback."""
 from __future__ import annotations
 import os
 from .ingest import Chunk
@@ -26,18 +26,17 @@ def answer(question: str, hits: list[tuple[Chunk, float]]) -> str:
     if not hits:
         return ("I could not find anything relevant in the provided documents. "
                 "Please contact your site EHS team.")
-    if not os.getenv("ANTHROPIC_API_KEY"):
+    if not os.getenv("GEMINI_API_KEY"):
         return _extractive(hits, "No API key set, showing the best matching passages.")
     try:
-        import anthropic
-        client = anthropic.Anthropic()
-        msg = client.messages.create(
-            model=os.getenv("RAG_MODEL", "claude-sonnet-5-5"),
-            max_tokens=600,
-            system=SYSTEM,
-            messages=[{"role": "user", "content": build_prompt(question, hits)}],
+        from google import genai
+        client = genai.Client()
+        msg = client.models.generate_content(
+            model=os.getenv("RAG_MODEL", "gemini-3.5-flash-lite"),
+            contents=build_prompt(question, hits),
+            config={"system_instruction": SYSTEM},
         )
-        text = "".join(b.text for b in msg.content if b.type == "text").strip()
+        text = (msg.text or "").strip()
         if text:
             return text
         return _extractive(hits, "The model returned no text, showing the best matching passages.")
